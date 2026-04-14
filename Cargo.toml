@@ -1,0 +1,13 @@
+[package]
+name = "tavern"
+version = "0.1.0"
+edition = "2021"
+description = "A CLI that generates random fantasy tavern names and menus. Pull up a stool at The Wobbly Basilisk."
+license = "MIT"
+repository = "https://github.com/Tortured-Metaphor/tavern"
+keywords = ["cli", "game", "tavern", "random", "fun"]
+categories = ["command-line-utilities", "games"]
+
+[dependencies]
+rand = "0.8"
+clap = { version = "4", features = ["derive"] }
