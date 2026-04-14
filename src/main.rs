@@ -30,7 +30,7 @@ struct Cli {
 fn gen_tavern_name() -> (String, String) {
     let mut rng = rand::thread_rng();
 
-    let adjectives = vec![
+    let adjectives = [
         "Wobbly", "Drunken", "Crooked", "Gilded", "Rusty",
         "Whispering", "Belligerent", "Soggy", "Limping",
         "Cackling", "Sulking", "Prancing", "Bewildered",
@@ -39,7 +39,7 @@ fn gen_tavern_name() -> (String, String) {
         "Retired", "Hungover", "Polite", "Disgraced",
     ];
 
-    let creatures = vec![
+    let creatures = [
         "Basilisk", "Goblin", "Griffin", "Wyvern", "Troll",
         "Badger", "Kraken", "Minotaur", "Phoenix", "Wyrm",
         "Chimera", "Manticore", "Owlbear", "Cockatrice",
@@ -51,7 +51,7 @@ fn gen_tavern_name() -> (String, String) {
     let creature = creatures.choose(&mut rng).unwrap();
     let name = format!("The {} {}", adj, creature);
 
-    let vibes = vec![
+    let vibes = [
         "The floorboards are sticky with something that isn't ale.",
         "A lute plays softly in the corner. Nobody is playing it.",
         "The fire crackles warmly. Too warmly. Suspiciously warmly.",
@@ -73,21 +73,21 @@ fn gen_tavern_name() -> (String, String) {
 fn gen_food_item() -> String {
     let mut rng = rand::thread_rng();
 
-    let adjectives = vec![
+    let adjectives = [
         "Suspicious", "Mystery", "Day-Old", "Flame-Kissed",
         "Questionable", "Regrettable", "Hearty", "Lukewarm",
         "Vengeful", "Ambitious", "Experimental", "Forbidden",
         "Unlabeled", "Twice-Cursed", "Fermented", "Aggressively Seasoned",
     ];
 
-    let foods = vec![
+    let foods = [
         "Stew", "Pie", "Broth", "Porridge", "Bread Bowl",
         "Roast", "Kebab", "Dumpling Platter", "Meat Loaf",
         "Cheese Wheel", "Sausage Link", "Gruel", "Haunch",
         "Steak of Unknown Origin", "Turnip Surprise",
     ];
 
-    let effects = vec![
+    let effects = [
         ("Heals 2 HP", "-1 Trust"),
         ("Heals 5 HP", "-3 Dignity"),
         ("+2 Strength", "Mild hallucinations"),
@@ -116,21 +116,21 @@ fn gen_food_item() -> String {
 fn gen_drink() -> String {
     let mut rng = rand::thread_rng();
 
-    let adjectives = vec![
+    let adjectives = [
         "Dragon's", "Goblin's", "Witch's", "Fool's",
         "Liquid", "Distilled", "Barrel-Aged", "Bootleg",
         "Explosive", "Dwarvish", "Elvish", "Smuggled",
         "Volcanic", "Midnight", "Fermented", "Accursed",
     ];
 
-    let drinks = vec![
+    let drinks = [
         "Ale", "Mead", "Grog", "Whiskey", "Stout",
         "Courage", "Regret", "Tears", "Remedy", "Brew",
         "Nectar", "Sludge", "Tonic", "Moonshine",
         "Draught", "Firewater", "Elixir",
     ];
 
-    let notes = vec![
+    let notes = [
         "Tastes like a campfire made a promise.",
         "Goes down smooth. Comes back swinging.",
         "The glass is warm. It shouldn't be warm.",
@@ -159,13 +159,13 @@ fn gen_drink() -> String {
 fn gen_barkeep() -> String {
     let mut rng = rand::thread_rng();
 
-    let names = vec![
+    let names = [
         "Greta", "Bork", "Sal", "Nix", "Dolly", "Vex",
         "Hobb", "Marge", "Flint", "Bruna", "Wick", "Tusk",
         "Peg", "Grim", "Dottie", "Slab", "Fig", "Moss",
     ];
 
-    let descriptors = vec![
+    let descriptors = [
         "a half-orc with surprisingly delicate hands",
         "a retired adventurer with one eye and no patience",
         "a dwarf standing on two other dwarves in a trenchcoat",
@@ -180,7 +180,7 @@ fn gen_barkeep() -> String {
         "someone who just says 'I work here' when asked anything personal",
     ];
 
-    let quirks = vec![
+    let quirks = [
         "They polish the same glass for the entire conversation.",
         "They give unsolicited life advice between orders.",
         "They slide your drink to you from an impossible distance.",
@@ -206,7 +206,7 @@ fn gen_barkeep() -> String {
 fn gen_rumor() -> String {
     let mut rng = rand::thread_rng();
 
-    let rumors = vec![
+    let rumors = [
         "They say the dungeon to the east has been cleared. They say that every week.",
         "A dragon was spotted near the mountains. Or it was a really big chicken. Reports vary.",
         "The king's advisor is secretly three kobolds. Everyone knows. Nobody cares.",
@@ -276,4 +276,54 @@ fn main() {
     }
 
     println!();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tavern_name_starts_with_the() {
+        let (name, vibe) = gen_tavern_name();
+        assert!(name.starts_with("The "));
+        assert_eq!(name.split_whitespace().count(), 3, "expected 'The <adj> <creature>', got {name:?}");
+        assert!(!vibe.is_empty());
+    }
+
+    #[test]
+    fn food_item_has_price_and_effects() {
+        let s = gen_food_item();
+        assert!(s.contains('g'), "expected gold price marker in {s:?}");
+        assert!(s.contains('(') && s.contains(')'), "expected effects parens in {s:?}");
+        assert!(s.contains(','), "expected good/bad effect separator in {s:?}");
+    }
+
+    #[test]
+    fn drink_has_price_and_note() {
+        let s = gen_drink();
+        assert!(s.contains('g'));
+        assert!(s.contains('—'), "expected em-dash note separator in {s:?}");
+    }
+
+    #[test]
+    fn barkeep_has_name_and_quirk() {
+        let s = gen_barkeep();
+        assert!(s.contains('—'));
+        assert!(s.contains('\n'), "expected two-line barkeep block in {s:?}");
+    }
+
+    #[test]
+    fn rumor_is_quoted() {
+        let s = gen_rumor();
+        assert!(s.contains('"'));
+    }
+
+    #[test]
+    fn generators_produce_variety() {
+        let mut names = std::collections::HashSet::new();
+        for _ in 0..50 {
+            names.insert(gen_tavern_name().0);
+        }
+        assert!(names.len() > 1, "tavern names should not all be identical across 50 samples");
+    }
 }

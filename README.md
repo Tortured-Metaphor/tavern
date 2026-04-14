@@ -7,8 +7,16 @@ Companion to [loot-cli](https://crates.io/crates/loot-cli). Loot the dungeon, th
 ## Install
 
 ```bash
+cargo install tavern-cli
+```
+
+Or from source:
+
+```bash
 cargo install --git https://github.com/Tortured-Metaphor/tavern
 ```
+
+The installed binary is named `tavern`.
 
 ## Usage
 
